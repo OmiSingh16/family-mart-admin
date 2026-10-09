@@ -104,15 +104,14 @@ export function PhotoUploader({
               <span className="text-xs text-gray-400">JPG, PNG • Max 10 MB</span>
             </>
           )}
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={handleChange}
-            disabled={uploading}
-            className="hidden"
-          />
+<input
+  ref={inputRef}
+  type="file"
+  accept="image/*"
+  onChange={handleChange}
+  disabled={uploading}
+  className="hidden"
+/>
         </label>
       )}
     </div>

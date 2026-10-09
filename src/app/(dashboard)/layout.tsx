@@ -25,7 +25,7 @@ export default function DashboardLayout({
     <div className="flex min-h-screen bg-gray-50">
       <Sidebar />
       <div className="flex flex-1 flex-col">
-        <main className="flex-1 p-4 md:p-8">{children}</main>
+        <main className="flex-1 p-4 pt-20 md:p-8 md:pt-8">{children}</main>
       </div>
     </div>
   );

@@ -25,7 +25,9 @@ export function Sidebar() {
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const customerUrl = process.env.NEXT_PUBLIC_CUSTOMER_SITE_URL || 'https://familymart.vercel.app';
+  const customerUrl =
+    process.env.NEXT_PUBLIC_CUSTOMER_SITE_URL ||
+    'https://familymart.vercel.app';
   const whatsappNumber = '919876543210'; // TODO: env
 
   const handleLogout = () => {
@@ -117,31 +119,33 @@ export function Sidebar() {
         <NavContent />
       </aside>
 
-      {/* Mobile Topbar */}
-      <div className="fixed top-0 left-0 right-0 z-40 flex h-14 items-center justify-between border-b bg-white px-4 md:hidden">
+      {/* Mobile Topbar — Fixed */}
+      <div className="fixed left-0 right-0 top-0 z-50 flex h-14 items-center justify-between border-b bg-white px-4 shadow-sm md:hidden">
         <div className="flex items-center gap-2">
           <span className="text-xl">🛒</span>
           <span className="font-bold text-emerald-700">Family Mart</span>
         </div>
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
-          className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-gray-100"
+          className="flex h-10 w-10 items-center justify-center rounded-lg transition hover:bg-gray-100"
+          aria-label="Toggle menu"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Mobile Menu Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-30 bg-black/50 md:hidden" onClick={() => setMobileOpen(false)}>
-          <aside className="flex h-full w-72 flex-col bg-white" onClick={(e) => e.stopPropagation()}>
+        <>
+          <div
+            className="fixed inset-0 z-40 bg-black/50 md:hidden"
+            onClick={() => setMobileOpen(false)}
+          />
+          <aside className="fixed left-0 top-0 z-50 flex h-full w-72 flex-col bg-white shadow-xl md:hidden">
             <NavContent />
           </aside>
-        </div>
+        </>
       )}
-
-      {/* Mobile spacer */}
-      <div className="h-14 md:hidden" />
     </>
   );
 }

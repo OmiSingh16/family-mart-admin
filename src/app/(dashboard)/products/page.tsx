@@ -78,7 +78,7 @@ export default function ProductsPage() {
   };
 
   return (
-    <div>
+    <div className="pt-4">
       {/* Header */}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>

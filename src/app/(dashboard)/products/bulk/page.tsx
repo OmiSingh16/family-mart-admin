@@ -244,7 +244,7 @@ export default function BulkUploadPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl">
+    <div className="mx-auto max-w-7xl pt-4">
       {/* Header */}
       <div className="mb-6 flex items-center gap-4">
         <Link

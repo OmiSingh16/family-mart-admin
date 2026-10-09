@@ -221,7 +221,7 @@ export default function NewProductPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl">
+    <div className="mx-auto max-w-4xl pt-4">
       {/* Header */}
       <div className="mb-6 flex items-center gap-4">
         <Link
