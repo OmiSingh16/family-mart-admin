@@ -2,67 +2,72 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Package,
   FolderTree,
   Plus,
   Upload,
   Loader2,
-  TrendingUp,
-  Eye,
   ArrowRight,
+  TrendingUp,
+  ShoppingCart,
 } from 'lucide-react';
 import type { Category, Product } from '@/src/types/database';
+
+// =====================================================
+// Retry helper — handles cold start 500s
+// =====================================================
+async function fetchWithRetry(
+  url: string,
+  retries = 3,
+  delay = 500
+): Promise<any> {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) {
+        return await res.json();
+      }
+      console.warn(`Attempt ${i + 1} failed for ${url}: ${res.status}`);
+    } catch (err) {
+      console.warn(`Attempt ${i + 1} error for ${url}:`, err);
+    }
+    if (i < retries - 1) {
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+  return { data: [] };
+}
 
 export default function DashboardPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
 
-useEffect(() => {
-  const fetchData = async () => {
-    try {
-      const [productsRes, categoriesRes] = await Promise.all([
-        fetch('/api/admin/products'),
-        fetch('/api/admin/categories'),
-      ]);
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [productsData, categoriesData] = await Promise.all([
+          fetchWithRetry('/api/admin/products'),
+          fetchWithRetry('/api/admin/categories'),
+        ]);
 
-      let productsData: any = { data: [] };
-      let categoriesData: any = { data: [] };
-
-      // Only parse JSON if response is OK
-      if (productsRes.ok) {
-        try {
-          productsData = await productsRes.json();
-        } catch (e) {
-          console.error('Failed to parse products response:', e);
-        }
-      } else {
-        console.error('Products fetch failed:', productsRes.status);
+        setProducts(productsData.data ?? []);
+        setCategories(categoriesData.data ?? []);
+      } catch (err) {
+        console.error('Dashboard fetch error:', err);
+      } finally {
+        setLoading(false);
       }
+    };
 
-      if (categoriesRes.ok) {
-        try {
-          categoriesData = await categoriesRes.json();
-        } catch (e) {
-          console.error('Failed to parse categories response:', e);
-        }
-      } else {
-        console.error('Categories fetch failed:', categoriesRes.status);
-      }
+    fetchData();
+  }, []);
 
-      setProducts(productsData.data ?? []);
-      setCategories(categoriesData.data ?? []);
-    } catch (err) {
-      console.error('Fetch error:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  fetchData();
-}, []);
-
+  // =====================================================
+  // Loading
+  // =====================================================
   if (loading) {
     return (
       <div className="flex items-center justify-center py-32">
@@ -82,7 +87,7 @@ useEffect(() => {
 
   return (
     <div>
-      {/* Header */}
+      {/* ============================== HEADER ============================== */}
       <div className="mb-8">
         <h1
           className="font-display text-3xl font-black tracking-tight md:text-4xl"
@@ -99,7 +104,7 @@ useEffect(() => {
         </p>
       </div>
 
-      {/* Stats Cards */}
+      {/* ============================== STATS CARDS ============================== */}
       <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {/* Products Count */}
         <Link
@@ -214,7 +219,7 @@ useEffect(() => {
         </Link>
       </div>
 
-      {/* Quick Actions */}
+      {/* ============================== QUICK ACTIONS ============================== */}
       <div className="mb-8">
         <h2
           className="mb-4 font-display text-lg font-black"
@@ -280,7 +285,7 @@ useEffect(() => {
         </div>
       </div>
 
-      {/* Categories Preview */}
+      {/* ============================== CATEGORIES PREVIEW ============================== */}
       {categories.length > 0 && (
         <div className="mb-8">
           <div className="mb-4 flex items-center justify-between">
@@ -313,7 +318,7 @@ useEffect(() => {
                 }}
               >
                 <div
-                  className="flex h-12 w-12 items-center justify-center rounded-2xl text-2xl"
+                  className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl text-2xl"
                   style={{
                     background:
                       'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)',
@@ -321,7 +326,17 @@ useEffect(() => {
                       'inset -2px -2px 4px rgba(22,163,74,0.08), inset 2px 2px 4px rgba(255,255,255,0.7)',
                   }}
                 >
-                  {category.icon ?? '🛒'}
+                  {category.image_url ? (
+                    <Image
+                      src={category.image_url}
+                      alt={category.name}
+                      fill
+                      sizes="48px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <span>{category.icon ?? '🛒'}</span>
+                  )}
                 </div>
                 <span
                   className="line-clamp-1 text-center text-[10px] font-bold"
@@ -335,7 +350,7 @@ useEffect(() => {
         </div>
       )}
 
-      {/* Recent Products */}
+      {/* ============================== RECENT PRODUCTS ============================== */}
       {products.length > 0 && (
         <div>
           <div className="mb-4 flex items-center justify-between">
@@ -354,12 +369,12 @@ useEffect(() => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {products.slice(0, 4).map((product) => (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {products.slice(0, 6).map((product) => (
               <Link
                 key={product.id}
                 href={`/products/${product.id}/edit`}
-                className="flex items-center gap-3 rounded-2xl p-3 transition-all hover:-translate-y-1"
+                className="group flex items-center gap-3 rounded-2xl p-3 transition-all hover:-translate-y-1"
                 style={{
                   background:
                     'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
@@ -367,34 +382,134 @@ useEffect(() => {
                     '4px 4px 12px rgba(22,163,74,0.06), -3px -3px 10px rgba(255,255,255,0.9), inset -1px -1px 3px rgba(22,163,74,0.02), inset 1px 1px 3px rgba(255,255,255,0.9)',
                 }}
               >
+                {/* ⭐ Product Image — actual image with clay inset */}
                 <div
-                  className="flex h-10 w-10 items-center justify-center rounded-2xl text-lg"
+                  className="relative h-14 w-14 shrink-0 overflow-hidden rounded-2xl"
                   style={{
                     background:
-                      'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)',
+                      'linear-gradient(135deg, #faf7f0 0%, #f5f0e6 100%)',
                     boxShadow:
-                      'inset -2px -2px 4px rgba(22,163,74,0.08), inset 2px 2px 4px rgba(255,255,255,0.7)',
+                      'inset -2px -2px 6px rgba(255,255,255,0.8), inset 2px 2px 6px rgba(22,163,74,0.06)',
                   }}
                 >
-                  🛒
+                  {product.image_url ? (
+                    <Image
+                      src={product.image_url}
+                      alt={product.name}
+                      fill
+                      sizes="56px"
+                      className="object-cover transition-transform duration-300 group-hover:scale-110"
+                    />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-xl">
+                      🛒
+                    </div>
+                  )}
                 </div>
+
+                {/* Product Info */}
                 <div className="min-w-0 flex-1">
                   <p
-                    className="line-clamp-1 text-xs font-bold"
+                    className="line-clamp-1 text-sm font-bold"
                     style={{ color: '#064e3b' }}
                   >
                     {product.name}
                   </p>
                   <p
-                    className="text-[10px] font-medium"
-                    style={{ color: '#a8a29e' }}
+                    className="mt-0.5 line-clamp-1 text-xs font-medium"
+                    style={{ color: '#78716c' }}
                   >
-                    ₹{product.selling_price}
+                    {product.unit}
                   </p>
+                  <div className="mt-1 flex items-baseline gap-2">
+                    <p
+                      className="text-sm font-black"
+                      style={{ color: '#16a34a' }}
+                    >
+                      ₹{product.selling_price}
+                    </p>
+                    {product.discount_percent > 0 && (
+                      <p
+                        className="text-[10px] line-through"
+                        style={{ color: '#a8a29e' }}
+                      >
+                        ₹{product.mrp}
+                      </p>
+                    )}
+                  </div>
                 </div>
+
+                {/* Status Badge */}
+                <div
+                  className="flex h-3 w-3 shrink-0 items-center justify-center rounded-full"
+                  style={
+                    product.is_active
+                      ? {
+                          background:
+                            'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
+                          boxShadow:
+                            '3px 3px 8px rgba(22,163,74,0.3), -2px -2px 6px rgba(255,255,255,0.9)',
+                        }
+                      : {
+                          background:
+                            'linear-gradient(135deg, #9ca3af 0%, #6b7280 100%)',
+                          boxShadow:
+                            '3px 3px 8px rgba(107,114,128,0.3), -2px -2px 6px rgba(255,255,255,0.9)',
+                        }
+                  }
+                />
               </Link>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* ============================== EMPTY STATE ============================== */}
+      {products.length === 0 && categories.length === 0 && (
+        <div
+          className="rounded-3xl py-20 text-center"
+          style={{
+            background: 'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+            boxShadow:
+              '8px 8px 24px rgba(22,163,74,0.08), -6px -6px 18px rgba(255,255,255,0.9)',
+          }}
+        >
+          <div
+            className="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-full"
+            style={{
+              background:
+                'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)',
+              boxShadow:
+                'inset -3px -3px 8px rgba(22,163,74,0.08), inset 3px 3px 8px rgba(255,255,255,0.7)',
+            }}
+          >
+            <ShoppingCart
+              className="h-10 w-10"
+              style={{ color: '#16a34a' }}
+              strokeWidth={2}
+            />
+          </div>
+          <h3
+            className="font-display text-xl font-black"
+            style={{ color: '#064e3b' }}
+          >
+            Welcome to your store!
+          </h3>
+          <p className="mt-2 text-sm" style={{ color: '#78716c' }}>
+            Add your first product to get started
+          </p>
+          <Link
+            href="/products/new"
+            className="mt-6 inline-flex h-12 items-center gap-2 rounded-2xl px-6 text-sm font-bold text-white transition-all hover:-translate-y-0.5"
+            style={{
+              background: 'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
+              boxShadow:
+                '8px 8px 20px rgba(22,163,74,0.35), -4px -4px 16px rgba(255,255,255,0.4), inset -2px -2px 5px rgba(0,0,0,0.15), inset 2px 2px 5px rgba(255,255,255,0.25)',
+            }}
+          >
+            <Plus className="h-4 w-4" strokeWidth={3} />
+            Add First Product
+          </Link>
         </div>
       )}
     </div>

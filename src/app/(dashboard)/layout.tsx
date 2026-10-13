@@ -48,7 +48,9 @@ export default function DashboardLayout({
     >
       <Sidebar />
       <div className="flex flex-1 flex-col">
-        <main className="flex-1 p-4 pb-28 md:p-8 md:pb-8">{children}</main>
+        <main className="flex-1 p-4 pt-20 pb-28 md:p-8 md:pt-8 md:pb-8">
+  {children}
+</main>
       </div>
 
       {/* Mobile bottom navigation */}
