@@ -54,7 +54,6 @@ export default function NewProductPage() {
   const [scannerOpen, setScannerOpen] = useState(false);
   const [barcodeLoading, setBarcodeLoading] = useState(false);
 
-  // Fetch categories
   useEffect(() => {
     fetch('/api/admin/categories')
       .then((r) => r.json())
@@ -66,7 +65,6 @@ export default function NewProductPage() {
     setForm((prev) => ({ ...prev, [field]: value }));
   };
 
-  // AI analyze on photo upload
   const handleAnalyze = async (imageUrl: string) => {
     setAnalyzing(true);
     setSuggestion(null);
@@ -97,7 +95,6 @@ export default function NewProductPage() {
     }
   };
 
-  // Barcode detected
   const handleBarcodeDetected = async (barcode: string) => {
     setScannerOpen(false);
     setBarcodeLoading(true);
@@ -143,7 +140,6 @@ export default function NewProductPage() {
     }
   };
 
-  // Manual barcode entry
   const handleManualBarcode = () => {
     const code = prompt('Enter barcode number:');
     if (code && code.trim()) {
@@ -221,20 +217,35 @@ export default function NewProductPage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl pt-4">
+    <div className="mx-auto max-w-4xl">
       {/* Header */}
-      <div className="mb-6 flex items-center gap-4">
+      <div className="mb-8 flex items-center gap-4">
         <Link
           href="/products"
-          className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white transition hover:bg-gray-50"
+          className="flex h-11 w-11 items-center justify-center rounded-2xl transition-all hover:-translate-y-0.5"
+          style={{
+            background:
+              'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+            color: '#16a34a',
+            boxShadow:
+              '4px 4px 12px rgba(22,163,74,0.1), -3px -3px 10px rgba(255,255,255,1), inset -1px -1px 3px rgba(22,163,74,0.03), inset 1px 1px 3px rgba(255,255,255,0.9)',
+          }}
+          aria-label="Back to products"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-5 w-5" strokeWidth={2.5} />
         </Link>
         <div>
-          <h1 className="font-bold text-2xl text-gray-900">
+          <h1
+            className="font-display text-2xl font-black tracking-tight md:text-3xl"
+            style={{
+              color: '#064e3b',
+              textShadow:
+                '2px 2px 0px rgba(255,255,255,0.8), 4px 4px 12px rgba(6,78,59,0.15)',
+            }}
+          >
             Add New Product
           </h1>
-          <p className="text-sm text-gray-600">
+          <p className="mt-1 text-sm font-medium" style={{ color: '#78716c' }}>
             Scan barcode, upload photo, or fill manually
           </p>
         </div>
@@ -244,55 +255,87 @@ export default function NewProductPage() {
         <div className="grid gap-6 md:grid-cols-2">
           {/* LEFT: Photo + Barcode */}
           <div>
-            <label className="mb-2 block text-sm font-semibold">
+            <label
+              className="mb-3 block text-sm font-bold"
+              style={{ color: '#064e3b' }}
+            >
               Product Image
             </label>
 
-            {/* Barcode scan button */}
+            {/* Barcode scan button — purple clay */}
             <button
               type="button"
               onClick={() => setScannerOpen(true)}
               disabled={barcodeLoading}
-              className="mb-3 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-purple-300 bg-purple-50 px-4 py-3 text-sm font-semibold text-purple-700 transition hover:border-purple-400 hover:bg-purple-100 disabled:opacity-60"
+              className="mb-3 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-4 text-sm font-bold transition-all hover:-translate-y-0.5 disabled:opacity-60"
+              style={{
+                background:
+                  'linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%)',
+                color: '#7c3aed',
+                border: '2px dashed #a855f7',
+                boxShadow:
+                  '6px 6px 16px rgba(168,85,247,0.15), -4px -4px 12px rgba(255,255,255,0.9), inset -2px -2px 4px rgba(168,85,247,0.05), inset 2px 2px 4px rgba(255,255,255,0.8)',
+              }}
             >
               {barcodeLoading ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-5 w-5 animate-spin" />
                   Looking up...
                 </>
               ) : (
                 <>
-                  <ScanLine className="h-4 w-4" />
+                  <ScanLine className="h-5 w-5" strokeWidth={2.5} />
                   📷 Scan Barcode (Faster)
                 </>
               )}
             </button>
 
-            {/* Manual barcode entry */}
+            {/* Manual barcode */}
             <button
               type="button"
               onClick={handleManualBarcode}
               disabled={barcodeLoading}
-              className="mb-3 flex w-full items-center justify-center gap-2 rounded-lg border bg-white px-4 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
+              className="mb-3 flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold transition-all hover:-translate-y-0.5 disabled:opacity-60"
+              style={{
+                background:
+                  'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+                color: '#78716c',
+                boxShadow:
+                  '3px 3px 8px rgba(22,163,74,0.06), -2px -2px 6px rgba(255,255,255,1), inset -1px -1px 2px rgba(22,163,74,0.02), inset 1px 1px 2px rgba(255,255,255,0.9)',
+              }}
             >
-              <Keyboard className="h-3.5 w-3.5" />
+              <Keyboard className="h-3.5 w-3.5" strokeWidth={2.5} />
               Enter barcode manually
             </button>
 
-            <div className="my-3 flex items-center gap-2">
-              <div className="h-px flex-1 bg-gray-200" />
-              <span className="text-xs text-gray-400">OR</span>
-              <div className="h-px flex-1 bg-gray-200" />
+            {/* Divider */}
+            <div className="my-4 flex items-center gap-3">
+              <div
+                className="h-px flex-1"
+                style={{ background: 'rgba(22,163,74,0.15)' }}
+              />
+              <span
+                className="text-xs font-bold"
+                style={{ color: '#a8a29e' }}
+              >
+                OR
+              </span>
+              <div
+                className="h-px flex-1"
+                style={{ background: 'rgba(22,163,74,0.15)' }}
+              />
             </div>
 
-            {/* Photo uploader with AI */}
             <PhotoUploader
               value={form.image_url}
               onChange={(url) => update('image_url', url)}
               onAnalyze={handleAnalyze}
               analyzing={analyzing}
             />
-            <p className="mt-2 text-xs text-gray-500">
+            <p
+              className="mt-3 text-xs font-medium"
+              style={{ color: '#78716c' }}
+            >
               💡 Upload photo — AI will auto-fill details
             </p>
           </div>
@@ -300,7 +343,10 @@ export default function NewProductPage() {
           {/* RIGHT: Form */}
           <div className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-semibold">
+              <label
+                className="mb-2 block text-sm font-bold"
+                style={{ color: '#064e3b' }}
+              >
                 Product Name *
               </label>
               <input
@@ -308,18 +354,21 @@ export default function NewProductPage() {
                 value={form.name}
                 onChange={(e) => update('name', e.target.value)}
                 placeholder="e.g., Aashirvaad Atta 5 KG"
-                className="h-10 w-full rounded-lg border px-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+                className="clay-input"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-semibold">
+              <label
+                className="mb-2 block text-sm font-bold"
+                style={{ color: '#064e3b' }}
+              >
                 Category *
               </label>
               <select
                 value={form.category_id}
                 onChange={(e) => update('category_id', e.target.value)}
-                className="h-10 w-full rounded-lg border px-3 text-sm outline-none focus:border-emerald-500"
+                className="clay-input cursor-pointer"
               >
                 <option value="">Select category...</option>
                 {categories.map((c) => (
@@ -331,7 +380,10 @@ export default function NewProductPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-semibold">
+              <label
+                className="mb-2 block text-sm font-bold"
+                style={{ color: '#064e3b' }}
+              >
                 Unit *
               </label>
               <input
@@ -339,20 +391,23 @@ export default function NewProductPage() {
                 value={form.unit}
                 onChange={(e) => update('unit', e.target.value)}
                 placeholder="e.g., 5 KG, 1 L, 500 g"
-                className="h-10 w-full rounded-lg border px-3 text-sm outline-none focus:border-emerald-500"
+                className="clay-input"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-semibold">
+              <label
+                className="mb-2 block text-sm font-bold"
+                style={{ color: '#064e3b' }}
+              >
                 Description
               </label>
               <textarea
                 value={form.description}
                 onChange={(e) => update('description', e.target.value)}
                 placeholder="Short description"
-                rows={2}
-                className="w-full rounded-lg border px-3 py-2 text-sm outline-none focus:border-emerald-500"
+                rows={3}
+                className="clay-input resize-none"
               />
             </div>
           </div>
@@ -370,7 +425,10 @@ export default function NewProductPage() {
         {/* Pricing */}
         <div className="grid gap-4 sm:grid-cols-3">
           <div>
-            <label className="mb-1.5 block text-sm font-semibold">
+            <label
+              className="mb-2 block text-sm font-bold"
+              style={{ color: '#064e3b' }}
+            >
               MRP (₹) *
             </label>
             <input
@@ -380,11 +438,14 @@ export default function NewProductPage() {
               placeholder="320"
               min="0"
               step="0.01"
-              className="h-10 w-full rounded-lg border px-3 text-sm outline-none focus:border-emerald-500"
+              className="clay-input"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-semibold">
+            <label
+              className="mb-2 block text-sm font-bold"
+              style={{ color: '#064e3b' }}
+            >
               Selling Price (₹) *
             </label>
             <input
@@ -394,11 +455,14 @@ export default function NewProductPage() {
               placeholder="285"
               min="0"
               step="0.01"
-              className="h-10 w-full rounded-lg border px-3 text-sm outline-none focus:border-emerald-500"
+              className="clay-input"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-sm font-semibold">
+            <label
+              className="mb-2 block text-sm font-bold"
+              style={{ color: '#064e3b' }}
+            >
               Stock
             </label>
             <input
@@ -407,55 +471,69 @@ export default function NewProductPage() {
               onChange={(e) => update('stock_quantity', e.target.value)}
               placeholder="50"
               min="0"
-              className="h-10 w-full rounded-lg border px-3 text-sm outline-none focus:border-emerald-500"
+              className="clay-input"
             />
           </div>
         </div>
 
         {/* Toggles */}
-        <div className="flex flex-wrap gap-4 rounded-xl border bg-white p-4">
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={form.is_active}
-              onChange={(e) => update('is_active', e.target.checked)}
-              className="h-4 w-4"
-            />
-            Active (visible on site)
-          </label>
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={form.is_featured}
-              onChange={(e) => update('is_featured', e.target.checked)}
-              className="h-4 w-4"
-            />
-            Featured
-          </label>
-          <label className="flex cursor-pointer items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={form.is_offer}
-              onChange={(e) => update('is_offer', e.target.checked)}
-              className="h-4 w-4"
-            />
-            On Offer
-          </label>
+        <div
+          className="flex flex-wrap gap-4 rounded-3xl p-5"
+          style={{
+            background: 'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+            boxShadow:
+              '6px 6px 16px rgba(22,163,74,0.06), -4px -4px 12px rgba(255,255,255,0.9), inset -1px -1px 3px rgba(22,163,74,0.02), inset 1px 1px 3px rgba(255,255,255,0.9)',
+          }}
+        >
+          {[
+            { key: 'is_active', label: 'Active (visible on site)' },
+            { key: 'is_featured', label: 'Featured' },
+            { key: 'is_offer', label: 'On Offer' },
+          ].map((toggle) => (
+            <label
+              key={toggle.key}
+              className="flex cursor-pointer items-center gap-3 text-sm font-semibold"
+              style={{ color: '#374151' }}
+            >
+              <input
+                type="checkbox"
+                checked={form[toggle.key as keyof FormData] as boolean}
+                onChange={(e) => update(toggle.key as any, e.target.checked)}
+                className="h-4 w-4 rounded accent-emerald-600"
+              />
+              {toggle.label}
+            </label>
+          ))}
         </div>
 
         {/* Submit */}
-        <div className="flex items-center justify-end gap-3 border-t pt-4">
+        <div
+          className="flex items-center justify-end gap-3 pt-6"
+          style={{ borderTop: '1px solid rgba(22,163,74,0.15)' }}
+        >
           <Link
             href="/products"
-            className="inline-flex h-11 items-center rounded-lg border bg-white px-6 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+            className="inline-flex h-12 items-center rounded-2xl px-6 text-sm font-bold transition-all hover:-translate-y-0.5"
+            style={{
+              background:
+                'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+              color: '#78716c',
+              boxShadow:
+                '4px 4px 12px rgba(22,163,74,0.06), -3px -3px 10px rgba(255,255,255,1), inset -1px -1px 3px rgba(22,163,74,0.02), inset 1px 1px 3px rgba(255,255,255,0.9)',
+            }}
           >
             Cancel
           </Link>
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex h-11 items-center gap-2 rounded-lg px-6 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"
-            style={{ backgroundColor: '#16a34a' }}
+            className="inline-flex h-12 items-center gap-2 rounded-2xl px-6 text-sm font-bold text-white transition-all hover:-translate-y-0.5 disabled:opacity-60"
+            style={{
+              background:
+                'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
+              boxShadow:
+                '8px 8px 20px rgba(22,163,74,0.35), -4px -4px 16px rgba(255,255,255,0.4), inset -2px -2px 5px rgba(0,0,0,0.15), inset 2px 2px 5px rgba(255,255,255,0.25)',
+            }}
           >
             {saving ? (
               <>
@@ -464,7 +542,7 @@ export default function NewProductPage() {
               </>
             ) : (
               <>
-                <Save className="h-4 w-4" />
+                <Save className="h-4 w-4" strokeWidth={2.5} />
                 Save Product
               </>
             )}

@@ -76,14 +76,21 @@ export function ProductCard({ product, onDeleted, onToggled }: Props) {
 
   return (
     <div
-      className={`group relative flex flex-col overflow-hidden rounded-xl border bg-white transition-all hover:shadow-lg ${
-        !isActive ? 'opacity-60' : ''
-      }`}
+      className="group relative flex flex-col overflow-hidden rounded-3xl transition-all hover:-translate-y-1"
+      style={{
+        background: 'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+        boxShadow:
+          '8px 8px 20px rgba(22,163,74,0.08), -6px -6px 18px rgba(255,255,255,0.9), inset -2px -2px 6px rgba(22,163,74,0.02), inset 2px 2px 6px rgba(255,255,255,0.9)',
+        opacity: isActive ? 1 : 0.65,
+      }}
     >
       {/* Image */}
       <Link
         href={`/products/${product.id}/edit`}
-        className="relative block aspect-square overflow-hidden bg-gray-50"
+        className="relative block aspect-square overflow-hidden"
+        style={{
+          background: 'linear-gradient(135deg, #faf7f0 0%, #f5f0e6 100%)',
+        }}
       >
         {product.image_url ? (
           <Image
@@ -91,7 +98,7 @@ export function ProductCard({ product, onDeleted, onToggled }: Props) {
             alt={product.name}
             fill
             sizes="(max-width: 640px) 50vw, 25vw"
-            className="object-cover transition-transform group-hover:scale-105"
+            className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full items-center justify-center text-4xl">
@@ -99,62 +106,109 @@ export function ProductCard({ product, onDeleted, onToggled }: Props) {
           </div>
         )}
 
-        {/* Status badge */}
+        {/* Status badge — clay */}
         <div
-          className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+          className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-xl px-2.5 py-1 text-[10px] font-black uppercase tracking-wide"
+          style={
             isActive
-              ? 'bg-emerald-500 text-white'
-              : 'bg-gray-400 text-white'
-          }`}
+              ? {
+                  background:
+                    'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
+                  color: '#ffffff',
+                  boxShadow:
+                    '4px 4px 10px rgba(22,163,74,0.3), inset -1px -1px 3px rgba(0,0,0,0.1), inset 1px 1px 3px rgba(255,255,255,0.2)',
+                }
+              : {
+                  background:
+                    'linear-gradient(135deg, #9ca3af 0%, #6b7280 100%)',
+                  color: '#ffffff',
+                  boxShadow:
+                    '4px 4px 10px rgba(107,114,128,0.3), inset -1px -1px 3px rgba(0,0,0,0.1), inset 1px 1px 3px rgba(255,255,255,0.2)',
+                }
+          }
         >
           {isActive ? '● Active' : '○ Hidden'}
         </div>
 
         {/* Offer badge */}
         {product.is_offer && (
-          <div className="absolute right-2 top-2 rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-bold text-white">
-            OFFER
+          <div
+            className="absolute right-3 top-3 inline-flex items-center rounded-xl px-2.5 py-1 text-[10px] font-black uppercase tracking-wide"
+            style={{
+              background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',
+              color: '#ffffff',
+              boxShadow:
+                '4px 4px 10px rgba(249,115,22,0.35), inset -1px -1px 3px rgba(0,0,0,0.1), inset 1px 1px 3px rgba(255,255,255,0.2)',
+            }}
+          >
+            🔥 Offer
           </div>
         )}
       </Link>
 
       {/* Content */}
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <h3 className="line-clamp-2 text-sm font-semibold text-gray-900">
-          {product.name}
-        </h3>
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <Link href={`/products/${product.id}/edit`}>
+          <h3
+            className="line-clamp-2 text-sm font-bold transition-colors hover:text-emerald-700"
+            style={{ color: '#111827' }}
+          >
+            {product.name}
+          </h3>
+        </Link>
 
-        <p className="text-xs text-gray-500">{product.unit}</p>
+        <p className="text-xs font-medium" style={{ color: '#78716c' }}>
+          {product.unit}
+        </p>
 
+        {/* Price */}
         <div className="mt-1 flex items-baseline gap-1.5">
-          <span className="text-base font-bold text-gray-900">
+          <span
+            className="text-lg font-black"
+            style={{ color: '#064e3b' }}
+          >
             {formatCurrency(product.selling_price)}
           </span>
           {product.discount_percent > 0 && (
-            <span className="text-xs text-gray-400 line-through">
+            <span
+              className="text-xs line-through"
+              style={{ color: '#a8a29e' }}
+            >
               {formatCurrency(product.mrp)}
             </span>
           )}
         </div>
 
+        {/* Category */}
         {product.category && (
-          <p className="mt-0.5 text-[10px] text-gray-400">
+          <p
+            className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide"
+            style={{ color: '#a8a29e' }}
+          >
             {product.category.icon} {product.category.name}
           </p>
         )}
       </div>
 
-      {/* Menu button */}
-      <div className="absolute right-2 bottom-2">
+      {/* Menu button — clay */}
+      <div className="absolute right-3 bottom-3">
         <button
           type="button"
           onClick={(e) => {
             e.preventDefault();
             setMenuOpen(!menuOpen);
           }}
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-600 shadow-md transition hover:bg-gray-100"
+          className="flex h-9 w-9 items-center justify-center rounded-xl transition-all hover:-translate-y-0.5"
+          style={{
+            background:
+              'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+            color: '#16a34a',
+            boxShadow:
+              '4px 4px 12px rgba(22,163,74,0.15), -3px -3px 10px rgba(255,255,255,1), inset -1px -1px 2px rgba(22,163,74,0.03), inset 1px 1px 2px rgba(255,255,255,0.9)',
+          }}
+          aria-label="Menu"
         >
-          <MoreVertical className="h-4 w-4" />
+          <MoreVertical className="h-4 w-4" strokeWidth={2.5} />
         </button>
 
         {menuOpen && (
@@ -163,37 +217,53 @@ export function ProductCard({ product, onDeleted, onToggled }: Props) {
               className="fixed inset-0 z-10"
               onClick={() => setMenuOpen(false)}
             />
-            <div className="absolute bottom-10 right-0 z-20 w-40 overflow-hidden rounded-lg border bg-white shadow-lg">
+            <div
+              className="absolute bottom-12 right-0 z-20 w-44 overflow-hidden rounded-2xl"
+              style={{
+                background:
+                  'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+                boxShadow:
+                  '8px 8px 24px rgba(22,163,74,0.15), -4px -4px 16px rgba(255,255,255,0.9), inset -1px -1px 3px rgba(22,163,74,0.03), inset 1px 1px 3px rgba(255,255,255,0.9)',
+              }}
+            >
               <Link
                 href={`/products/${product.id}/edit`}
-                className="flex items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-emerald-50"
+                style={{ color: '#16a34a' }}
               >
-                <Edit3 className="h-3.5 w-3.5" />
-                Edit
+                <Edit3 className="h-4 w-4" strokeWidth={2.5} />
+                Edit Product
               </Link>
+
               <button
                 onClick={handleToggle}
-                className="flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+                className="flex w-full items-center gap-2 px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-amber-50"
+                style={{ color: '#d97706' }}
               >
                 {isActive ? (
                   <>
-                    <EyeOff className="h-3.5 w-3.5" />
-                    Hide
+                    <EyeOff className="h-4 w-4" strokeWidth={2.5} />
+                    Hide Product
                   </>
                 ) : (
                   <>
-                    <Eye className="h-3.5 w-3.5" />
-                    Show
+                    <Eye className="h-4 w-4" strokeWidth={2.5} />
+                    Show Product
                   </>
                 )}
               </button>
+
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="flex w-full items-center gap-2 border-t px-3 py-2 text-sm text-red-600 hover:bg-red-50 disabled:opacity-60"
+                className="flex w-full items-center gap-2 border-t px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-red-50 disabled:opacity-60"
+                style={{
+                  color: '#dc2626',
+                  borderColor: 'rgba(22,163,74,0.1)',
+                }}
               >
-                <Trash2 className="h-3.5 w-3.5" />
-                {deleting ? 'Deleting...' : 'Delete'}
+                <Trash2 className="h-4 w-4" strokeWidth={2.5} />
+                {deleting ? 'Deleting...' : 'Delete Product'}
               </button>
             </div>
           </>

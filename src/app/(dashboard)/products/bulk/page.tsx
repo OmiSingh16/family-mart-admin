@@ -26,7 +26,6 @@ interface BulkItem {
   imageUrl: string | null;
   status: 'uploading' | 'analyzing' | 'ready' | 'error';
   error?: string;
-  // Form fields
   name: string;
   description: string;
   category_id: string;
@@ -34,7 +33,6 @@ interface BulkItem {
   mrp: string;
   selling_price: string;
   stock_quantity: string;
-  // UI
   editing: boolean;
 }
 
@@ -46,7 +44,6 @@ export default function BulkUploadPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [saving, setSaving] = useState(false);
 
-  // Load categories
   useEffect(() => {
     fetch('/api/admin/categories')
       .then((r) => r.json())
@@ -54,7 +51,6 @@ export default function BulkUploadPage() {
       .catch(console.error);
   }, []);
 
-  // Handle multiple files
   const handleFiles = async (files: FileList) => {
     const imageFiles = Array.from(files).filter((f) =>
       f.type.startsWith('image/')
@@ -70,7 +66,6 @@ export default function BulkUploadPage() {
       return;
     }
 
-    // Add items to state
     const newItems: BulkItem[] = imageFiles.map((file) => ({
       id: crypto.randomUUID(),
       file,
@@ -89,16 +84,13 @@ export default function BulkUploadPage() {
 
     setItems((prev) => [...prev, ...newItems]);
 
-    // Process each item
     for (const item of newItems) {
       await processItem(item.id, item.file);
     }
   };
 
-  // Process single item: upload + AI analyze
   const processItem = async (itemId: string, file: File) => {
     try {
-      // Step 1: Upload to ImageKit
       const { url } = await uploadImage(file, '/products');
 
       setItems((prev) =>
@@ -109,7 +101,6 @@ export default function BulkUploadPage() {
         )
       );
 
-      // Step 2: AI analyze
       const aiRes = await fetch('/api/ai/gemini', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -119,13 +110,10 @@ export default function BulkUploadPage() {
         }),
       });
 
-      if (!aiRes.ok) {
-        throw new Error('AI failed');
-      }
+      if (!aiRes.ok) throw new Error('AI failed');
 
       const { data: ai } = await aiRes.json();
 
-      // Match category
       const matchedCategory = categories.find(
         (c) =>
           c.name.toLowerCase() === ai.category.toLowerCase() ||
@@ -187,9 +175,13 @@ export default function BulkUploadPage() {
     await processItem(id, item.file);
   };
 
-  // Validation
   const readyItems = items.filter(
-    (i) => i.status === 'ready' && i.name && i.category_id && i.mrp && i.selling_price
+    (i) =>
+      i.status === 'ready' &&
+      i.name &&
+      i.category_id &&
+      i.mrp &&
+      i.selling_price
   );
 
   const canSave = readyItems.length > 0 && !saving;
@@ -244,20 +236,35 @@ export default function BulkUploadPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl pt-4">
+    <div className="mx-auto max-w-7xl">
       {/* Header */}
-      <div className="mb-6 flex items-center gap-4">
+      <div className="mb-8 flex items-center gap-4">
         <Link
           href="/products"
-          className="flex h-10 w-10 items-center justify-center rounded-lg border bg-white transition hover:bg-gray-50"
+          className="flex h-11 w-11 items-center justify-center rounded-2xl transition-all hover:-translate-y-0.5"
+          style={{
+            background:
+              'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+            color: '#16a34a',
+            boxShadow:
+              '4px 4px 12px rgba(22,163,74,0.1), -3px -3px 10px rgba(255,255,255,1), inset -1px -1px 3px rgba(22,163,74,0.03), inset 1px 1px 3px rgba(255,255,255,0.9)',
+          }}
+          aria-label="Back"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="h-5 w-5" strokeWidth={2.5} />
         </Link>
         <div className="flex-1">
-          <h1 className="font-bold text-2xl text-gray-900">
+          <h1
+            className="font-display text-2xl font-black tracking-tight md:text-3xl"
+            style={{
+              color: '#064e3b',
+              textShadow:
+                '2px 2px 0px rgba(255,255,255,0.8), 4px 4px 12px rgba(6,78,59,0.15)',
+            }}
+          >
             Bulk Upload Products
           </h1>
-          <p className="text-sm text-gray-600">
+          <p className="mt-1 text-sm font-medium" style={{ color: '#78716c' }}>
             Upload multiple photos — AI fills details for each
           </p>
         </div>
@@ -265,31 +272,72 @@ export default function BulkUploadPage() {
         {items.length > 0 && (
           <button
             onClick={clearAll}
-            className="inline-flex h-10 items-center gap-2 rounded-lg border border-red-200 bg-white px-4 text-sm font-medium text-red-600 transition hover:bg-red-50"
+            className="inline-flex h-11 items-center gap-2 rounded-2xl px-4 text-sm font-bold transition-all hover:-translate-y-0.5"
+            style={{
+              background: 'linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)',
+              color: '#dc2626',
+              border: '2px solid rgba(220,38,38,0.2)',
+              boxShadow:
+                '4px 4px 12px rgba(220,38,38,0.1), -3px -3px 10px rgba(255,255,255,0.9)',
+            }}
           >
-            <Trash2 className="h-4 w-4" />
-            Clear All
+            <Trash2 className="h-4 w-4" strokeWidth={2.5} />
+            <span className="hidden sm:inline">Clear All</span>
           </button>
         )}
       </div>
 
       {/* Upload zone */}
       {items.length === 0 ? (
-        <label className="flex cursor-pointer flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/50 py-20 transition hover:border-emerald-400 hover:bg-emerald-50">
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-            <Upload className="h-10 w-10" />
+        <label
+          className="flex cursor-pointer flex-col items-center justify-center gap-5 rounded-3xl py-20 transition-all hover:-translate-y-1"
+          style={{
+            background:
+              'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+            border: '2px dashed rgba(22,163,74,0.3)',
+            boxShadow:
+              '8px 8px 24px rgba(22,163,74,0.08), -6px -6px 18px rgba(255,255,255,0.9), inset -2px -2px 6px rgba(22,163,74,0.02), inset 2px 2px 6px rgba(255,255,255,0.9)',
+          }}
+        >
+          <div
+            className="flex h-24 w-24 items-center justify-center rounded-3xl"
+            style={{
+              background: 'linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%)',
+              boxShadow:
+                'inset -3px -3px 8px rgba(22,163,74,0.08), inset 3px 3px 8px rgba(255,255,255,0.7)',
+            }}
+          >
+            <Upload
+              className="h-11 w-11"
+              style={{ color: '#16a34a' }}
+              strokeWidth={2}
+            />
           </div>
+
           <div className="text-center">
-            <p className="font-semibold text-lg text-gray-900">
+            <p
+              className="font-display text-xl font-black"
+              style={{ color: '#064e3b' }}
+            >
               Drop 10-30 photos here
             </p>
-            <p className="mt-1 text-sm text-gray-600">
+            <p className="mt-2 text-sm font-medium" style={{ color: '#78716c' }}>
               Or click to select • JPG, PNG • Max 10 MB each
             </p>
           </div>
-          <div className="mt-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-emerald-700 shadow-sm">
-            📸 Select Photos
+
+          <div
+            className="mt-2 inline-flex h-11 items-center gap-2 rounded-2xl px-6 text-sm font-bold text-white"
+            style={{
+              background: 'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
+              boxShadow:
+                '6px 6px 16px rgba(22,163,74,0.35), -4px -4px 12px rgba(255,255,255,0.4), inset -2px -2px 5px rgba(0,0,0,0.15), inset 2px 2px 5px rgba(255,255,255,0.25)',
+            }}
+          >
+            <Upload className="h-4 w-4" strokeWidth={2.5} />
+            Select Photos
           </div>
+
           <input
             ref={inputRef}
             type="file"
@@ -305,9 +353,19 @@ export default function BulkUploadPage() {
         </label>
       ) : (
         <>
-          {/* Add more button */}
-          <label className="mb-4 flex cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-dashed border-gray-300 bg-white py-3 text-sm font-medium text-gray-700 transition hover:border-emerald-400 hover:bg-emerald-50">
-            <Upload className="h-4 w-4" />
+          {/* Add more */}
+          <label
+            className="mb-5 flex cursor-pointer items-center justify-center gap-2 rounded-2xl py-4 text-sm font-bold transition-all hover:-translate-y-0.5"
+            style={{
+              background:
+                'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+              color: '#16a34a',
+              border: '2px dashed rgba(22,163,74,0.3)',
+              boxShadow:
+                '4px 4px 12px rgba(22,163,74,0.06), -3px -3px 10px rgba(255,255,255,0.9)',
+            }}
+          >
+            <Upload className="h-4 w-4" strokeWidth={2.5} />
             Add More Photos
             <input
               type="file"
@@ -336,30 +394,50 @@ export default function BulkUploadPage() {
             ))}
           </div>
 
-          {/* Summary + Save */}
-          <div className="sticky bottom-4 mt-6 rounded-xl border bg-white p-4 shadow-lg">
+          {/* Summary bar */}
+          <div
+            className="sticky bottom-4 mt-6 rounded-3xl p-5"
+            style={{
+              background:
+                'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+              boxShadow:
+                '12px 12px 32px rgba(22,163,74,0.15), -8px -8px 24px rgba(255,255,255,0.9), inset -2px -2px 6px rgba(22,163,74,0.03), inset 2px 2px 6px rgba(255,255,255,0.9)',
+              backdropFilter: 'blur(12px)',
+            }}
+          >
             <div className="flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-4 text-sm">
+              <div className="flex flex-wrap items-center gap-4 text-sm">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-3 w-3 items-center justify-center">
-                    <div className="h-2 w-2 rounded-full bg-emerald-500" />
-                  </div>
-                  <span className="font-medium">{readyItems.length} Ready</span>
+                  <div
+                    className="h-3 w-3 rounded-full"
+                    style={{ background: '#22c55e' }}
+                  />
+                  <span className="font-bold" style={{ color: '#064e3b' }}>
+                    {readyItems.length} Ready
+                  </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="flex h-3 w-3 items-center justify-center">
-                    <div className="h-2 w-2 rounded-full bg-amber-500" />
-                  </div>
-                  <span className="text-gray-600">
-                    {items.filter((i) => i.status === 'uploading' || i.status === 'analyzing').length}{' '}
+                  <div
+                    className="h-3 w-3 rounded-full"
+                    style={{ background: '#f59e0b' }}
+                  />
+                  <span className="font-medium" style={{ color: '#78716c' }}>
+                    {
+                      items.filter(
+                        (i) =>
+                          i.status === 'uploading' ||
+                          i.status === 'analyzing'
+                      ).length
+                    }{' '}
                     Processing
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="flex h-3 w-3 items-center justify-center">
-                    <div className="h-2 w-2 rounded-full bg-red-500" />
-                  </div>
-                  <span className="text-gray-600">
+                  <div
+                    className="h-3 w-3 rounded-full"
+                    style={{ background: '#dc2626' }}
+                  />
+                  <span className="font-medium" style={{ color: '#78716c' }}>
                     {items.filter((i) => i.status === 'error').length} Failed
                   </span>
                 </div>
@@ -368,17 +446,24 @@ export default function BulkUploadPage() {
               <button
                 onClick={handleSaveAll}
                 disabled={!canSave}
-                className="inline-flex h-11 items-center gap-2 rounded-lg px-6 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-                style={{ backgroundColor: canSave ? '#16a34a' : '#9ca3af' }}
+                className="inline-flex h-12 items-center gap-2 rounded-2xl px-6 text-sm font-bold text-white transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+                style={{
+                  background: canSave
+                    ? 'linear-gradient(135deg, #22c55e 0%, #15803d 100%)'
+                    : 'linear-gradient(135deg, #d1d5db 0%, #9ca3af 100%)',
+                  boxShadow: canSave
+                    ? '8px 8px 20px rgba(22,163,74,0.35), -4px -4px 16px rgba(255,255,255,0.4), inset -2px -2px 5px rgba(0,0,0,0.15), inset 2px 2px 5px rgba(255,255,255,0.25)'
+                    : '4px 4px 12px rgba(0,0,0,0.1), -2px -2px 8px rgba(255,255,255,0.5)',
+                }}
               >
                 {saving ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-5 w-5 animate-spin" />
                     Saving {readyItems.length} products...
                   </>
                 ) : (
                   <>
-                    <Save className="h-4 w-4" />
+                    <Save className="h-5 w-5" strokeWidth={2.5} />
                     Approve & Save {readyItems.length} Products
                   </>
                 )}
@@ -392,7 +477,7 @@ export default function BulkUploadPage() {
 }
 
 // =====================================================
-// Item Card Component
+// Bulk Item Card
 // =====================================================
 interface BulkItemCardProps {
   item: BulkItem;
@@ -414,16 +499,24 @@ function BulkItemCard({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-xl border bg-white transition ${
-        item.status === 'error'
-          ? 'border-red-300'
-          : item.status === 'ready' && isValid
-          ? 'border-emerald-300'
-          : 'border-gray-200'
-      }`}
+      className="relative overflow-hidden rounded-3xl transition-all hover:-translate-y-1"
+      style={{
+        background: 'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+        boxShadow:
+          item.status === 'error'
+            ? '8px 8px 20px rgba(220,38,38,0.15), -6px -6px 18px rgba(255,255,255,0.9)'
+            : item.status === 'ready' && isValid
+            ? '8px 8px 20px rgba(22,163,74,0.12), -6px -6px 18px rgba(255,255,255,0.9), inset -2px -2px 6px rgba(22,163,74,0.03), inset 2px 2px 6px rgba(255,255,255,0.9)'
+            : '8px 8px 20px rgba(22,163,74,0.06), -6px -6px 18px rgba(255,255,255,0.9)',
+      }}
     >
       {/* Image preview */}
-      <div className="relative aspect-square overflow-hidden bg-gray-50">
+      <div
+        className="relative aspect-square overflow-hidden"
+        style={{
+          background: 'linear-gradient(135deg, #faf7f0 0%, #f5f0e6 100%)',
+        }}
+      >
         <Image
           src={item.imageUrl ?? item.previewUrl}
           alt={item.name || 'Product'}
@@ -433,55 +526,101 @@ function BulkItemCard({
           unoptimized={!item.imageUrl}
         />
 
-        {/* Status overlay */}
         {item.status === 'uploading' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/70 text-white">
-            <Loader2 className="mb-2 h-8 w-8 animate-spin" />
-            <span className="text-xs">Uploading...</span>
+          <div
+            className="absolute inset-0 flex flex-col items-center justify-center"
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(22,163,74,0.9) 0%, rgba(21,128,61,0.9) 100%)',
+              backdropFilter: 'blur(8px)',
+            }}
+          >
+            <Loader2 className="mb-2 h-8 w-8 animate-spin text-white" />
+            <span className="text-xs font-bold text-white">Uploading...</span>
           </div>
         )}
 
         {item.status === 'analyzing' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-purple-600/80 text-white">
-            <Sparkles className="mb-2 h-8 w-8 animate-pulse" />
-            <span className="text-xs">AI analyzing...</span>
+          <div
+            className="absolute inset-0 flex flex-col items-center justify-center"
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(168,85,247,0.9) 0%, rgba(126,34,206,0.9) 100%)',
+              backdropFilter: 'blur(8px)',
+            }}
+          >
+            <Sparkles className="mb-2 h-8 w-8 animate-pulse text-white" />
+            <span className="text-xs font-bold text-white">
+              AI analyzing...
+            </span>
           </div>
         )}
 
         {item.status === 'error' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-red-600/80 p-2 text-center text-white">
-            <AlertCircle className="mb-2 h-8 w-8" />
-            <span className="mb-2 text-xs">{item.error}</span>
+          <div
+            className="absolute inset-0 flex flex-col items-center justify-center p-3 text-center"
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(220,38,38,0.9) 0%, rgba(153,27,27,0.9) 100%)',
+              backdropFilter: 'blur(8px)',
+            }}
+          >
+            <AlertCircle className="mb-2 h-8 w-8 text-white" />
+            <span className="mb-2 text-xs font-bold text-white">
+              {item.error}
+            </span>
             <button
               onClick={() => onRetry(item.id)}
-              className="rounded bg-white px-3 py-1 text-xs font-medium text-red-600"
+              className="rounded-xl bg-white px-3 py-1.5 text-xs font-bold text-red-600"
             >
               Retry
             </button>
           </div>
         )}
 
-        {/* Remove button */}
+        {/* Remove button — clay red */}
         {item.status === 'ready' && (
           <button
             onClick={() => onRemove(item.id)}
-            className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-500 text-white transition hover:bg-red-600"
+            className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-xl transition-all hover:-translate-y-0.5"
+            style={{
+              background: 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)',
+              color: '#ffffff',
+              boxShadow:
+                '4px 4px 12px rgba(220,38,38,0.4), inset -2px -2px 4px rgba(0,0,0,0.15), inset 2px 2px 4px rgba(255,255,255,0.2)',
+            }}
+            aria-label="Remove"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-3.5 w-3.5" strokeWidth={3} />
           </button>
         )}
 
         {/* Valid badge */}
         {item.status === 'ready' && (
           <div
-            className={`absolute left-2 top-2 flex h-6 w-6 items-center justify-center rounded-full text-white ${
-              isValid ? 'bg-emerald-500' : 'bg-amber-500'
-            }`}
+            className="absolute left-3 top-3 flex h-7 w-7 items-center justify-center rounded-xl"
+            style={
+              isValid
+                ? {
+                    background:
+                      'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
+                    color: '#ffffff',
+                    boxShadow:
+                      '3px 3px 8px rgba(22,163,74,0.3), inset -1px -1px 3px rgba(0,0,0,0.1), inset 1px 1px 3px rgba(255,255,255,0.2)',
+                  }
+                : {
+                    background:
+                      'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                    color: '#ffffff',
+                    boxShadow:
+                      '3px 3px 8px rgba(245,158,11,0.3), inset -1px -1px 3px rgba(0,0,0,0.1), inset 1px 1px 3px rgba(255,255,255,0.2)',
+                  }
+            }
           >
             {isValid ? (
-              <Check className="h-3.5 w-3.5" />
+              <Check className="h-3.5 w-3.5" strokeWidth={3} />
             ) : (
-              <AlertCircle className="h-3.5 w-3.5" />
+              <AlertCircle className="h-3.5 w-3.5" strokeWidth={3} />
             )}
           </div>
         )}
@@ -489,19 +628,21 @@ function BulkItemCard({
 
       {/* Form fields */}
       {item.status === 'ready' && (
-        <div className="space-y-2 p-3">
+        <div className="space-y-2 p-4">
           <input
             type="text"
             value={item.name}
             onChange={(e) => onUpdate(item.id, 'name', e.target.value)}
             placeholder="Product name *"
-            className="w-full rounded border px-2 py-1.5 text-xs outline-none focus:border-emerald-500"
+            className="clay-input text-xs"
+            style={{ padding: '0.5rem 0.75rem' }}
           />
 
           <select
             value={item.category_id}
             onChange={(e) => onUpdate(item.id, 'category_id', e.target.value)}
-            className="w-full rounded border px-2 py-1.5 text-xs outline-none focus:border-emerald-500"
+            className="clay-input cursor-pointer text-xs"
+            style={{ padding: '0.5rem 0.75rem' }}
           >
             <option value="">Category *</option>
             {categories.map((c) => (
@@ -516,7 +657,8 @@ function BulkItemCard({
             value={item.unit}
             onChange={(e) => onUpdate(item.id, 'unit', e.target.value)}
             placeholder="Unit (e.g., 5 KG)"
-            className="w-full rounded border px-2 py-1.5 text-xs outline-none focus:border-emerald-500"
+            className="clay-input text-xs"
+            style={{ padding: '0.5rem 0.75rem' }}
           />
 
           <div className="grid grid-cols-2 gap-2">
@@ -525,7 +667,8 @@ function BulkItemCard({
               value={item.mrp}
               onChange={(e) => onUpdate(item.id, 'mrp', e.target.value)}
               placeholder="MRP ₹"
-              className="w-full rounded border px-2 py-1.5 text-xs outline-none focus:border-emerald-500"
+              className="clay-input text-xs"
+              style={{ padding: '0.5rem 0.75rem' }}
             />
             <input
               type="number"
@@ -534,7 +677,8 @@ function BulkItemCard({
                 onUpdate(item.id, 'selling_price', e.target.value)
               }
               placeholder="Price ₹"
-              className="w-full rounded border px-2 py-1.5 text-xs outline-none focus:border-emerald-500"
+              className="clay-input text-xs"
+              style={{ padding: '0.5rem 0.75rem' }}
             />
           </div>
 
@@ -543,7 +687,8 @@ function BulkItemCard({
             value={item.stock_quantity}
             onChange={(e) => onUpdate(item.id, 'stock_quantity', e.target.value)}
             placeholder="Stock"
-            className="w-full rounded border px-2 py-1.5 text-xs outline-none focus:border-emerald-500"
+            className="clay-input text-xs"
+            style={{ padding: '0.5rem 0.75rem' }}
           />
         </div>
       )}

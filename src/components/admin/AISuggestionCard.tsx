@@ -24,58 +24,149 @@ export function AISuggestionCard({
 }: Props) {
   return (
     <div
-      className="rounded-xl border-2 p-4"
+      className="rounded-3xl p-5"
       style={{
-        borderColor: '#a855f7',
-        background: 'linear-gradient(135deg, #faf5ff, #f3e8ff)',
+        background:
+          'linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%)',
+        boxShadow:
+          '8px 8px 24px rgba(168,85,247,0.15), -6px -6px 18px rgba(255,255,255,0.9), inset -2px -2px 6px rgba(168,85,247,0.05), inset 2px 2px 6px rgba(255,255,255,0.7)',
       }}
     >
-      <div className="mb-3 flex items-center gap-2">
-        <Sparkles className="h-5 w-5 text-purple-600" />
-        <h3 className="font-semibold text-purple-900">AI Suggestions</h3>
+      {/* Header */}
+      <div className="mb-4 flex items-center gap-3">
+        <div
+          className="flex h-11 w-11 items-center justify-center rounded-2xl"
+          style={{
+            background:
+              'linear-gradient(135deg, #a855f7 0%, #7c3aed 100%)',
+            boxShadow:
+              '5px 5px 14px rgba(168,85,247,0.4), -3px -3px 10px rgba(255,255,255,0.6), inset -2px -2px 4px rgba(0,0,0,0.15), inset 2px 2px 4px rgba(255,255,255,0.25)',
+          }}
+        >
+          <Sparkles className="h-5 w-5 text-white" strokeWidth={2.5} />
+        </div>
+        <div className="flex-1">
+          <h3
+            className="font-display text-base font-black"
+            style={{ color: '#581c87' }}
+          >
+            ✨ AI Suggestions
+          </h3>
+          <p className="text-xs font-medium" style={{ color: '#7c3aed' }}>
+            Review and accept
+          </p>
+        </div>
         <button
           onClick={onDismiss}
-          className="ml-auto text-gray-400 hover:text-gray-600"
+          className="flex h-9 w-9 items-center justify-center rounded-2xl transition-all hover:-translate-y-0.5"
+          style={{
+            background:
+              'linear-gradient(135deg, #ffffff 0%, #faf5ff 100%)',
+            color: '#7c3aed',
+            boxShadow:
+              '3px 3px 8px rgba(168,85,247,0.1), -2px -2px 6px rgba(255,255,255,1)',
+          }}
+          aria-label="Dismiss"
         >
-          <X className="h-4 w-4" />
+          <X className="h-4 w-4" strokeWidth={2.5} />
         </button>
       </div>
 
-      <div className="space-y-2 text-sm">
-        <div>
-          <span className="text-gray-600">Name:</span>{' '}
-          <span className="font-medium">{suggestion.name}</span>
-        </div>
-        <div>
-          <span className="text-gray-600">Category:</span>{' '}
-          <span className="font-medium">{suggestion.category}</span>
-        </div>
-        <div>
-          <span className="text-gray-600">Unit:</span>{' '}
-          <span className="font-medium">{suggestion.unit}</span>
-        </div>
-        <div>
-          <span className="text-gray-600">Description:</span>{' '}
-          <span className="font-medium">{suggestion.description}</span>
-        </div>
-        <div className="flex gap-4">
-          <div>
-            <span className="text-gray-600">MRP:</span>{' '}
-            <span className="font-medium">₹{suggestion.mrp}</span>
+      {/* Content */}
+      <div className="space-y-3">
+        {[
+          { label: 'Name', value: suggestion.name },
+          { label: 'Category', value: suggestion.category },
+          { label: 'Unit', value: suggestion.unit },
+          { label: 'Description', value: suggestion.description },
+        ].map((field) => (
+          <div
+            key={field.label}
+            className="rounded-2xl p-3"
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(250,245,255,0.8) 100%)',
+              boxShadow:
+                'inset -1px -1px 3px rgba(168,85,247,0.05), inset 1px 1px 3px rgba(255,255,255,0.9)',
+            }}
+          >
+            <p
+              className="mb-1 text-[10px] font-bold uppercase tracking-widest"
+              style={{ color: '#a855f7' }}
+            >
+              {field.label}
+            </p>
+            <p
+              className="text-sm font-semibold"
+              style={{ color: '#581c87' }}
+            >
+              {field.value}
+            </p>
           </div>
-          <div>
-            <span className="text-gray-600">Price:</span>{' '}
-            <span className="font-medium">₹{suggestion.sellingPrice}</span>
+        ))}
+
+        {/* Price row */}
+        <div className="grid grid-cols-2 gap-3">
+          <div
+            className="rounded-2xl p-3"
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(250,245,255,0.8) 100%)',
+              boxShadow:
+                'inset -1px -1px 3px rgba(168,85,247,0.05), inset 1px 1px 3px rgba(255,255,255,0.9)',
+            }}
+          >
+            <p
+              className="mb-1 text-[10px] font-bold uppercase tracking-widest"
+              style={{ color: '#a855f7' }}
+            >
+              MRP
+            </p>
+            <p
+              className="text-sm font-black"
+              style={{ color: '#581c87' }}
+            >
+              ₹{suggestion.mrp}
+            </p>
+          </div>
+          <div
+            className="rounded-2xl p-3"
+            style={{
+              background:
+                'linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(250,245,255,0.8) 100%)',
+              boxShadow:
+                'inset -1px -1px 3px rgba(168,85,247,0.05), inset 1px 1px 3px rgba(255,255,255,0.9)',
+            }}
+          >
+            <p
+              className="mb-1 text-[10px] font-bold uppercase tracking-widest"
+              style={{ color: '#a855f7' }}
+            >
+              Price
+            </p>
+            <p
+              className="text-sm font-black"
+              style={{ color: '#16a34a' }}
+            >
+              ₹{suggestion.sellingPrice}
+            </p>
           </div>
         </div>
       </div>
 
+      {/* Accept button — purple clay */}
       <button
         type="button"
         onClick={onAccept}
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-lg bg-purple-600 py-2.5 text-sm font-semibold text-white transition hover:bg-purple-700"
+        className="mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-sm font-bold text-white transition-all hover:-translate-y-0.5"
+        style={{
+          background:
+            'linear-gradient(135deg, #a855f7 0%, #7c3aed 100%)',
+          boxShadow:
+            '8px 8px 20px rgba(168,85,247,0.35), -4px -4px 16px rgba(255,255,255,0.5), inset -2px -2px 5px rgba(0,0,0,0.15), inset 2px 2px 5px rgba(255,255,255,0.25)',
+        }}
       >
-        <Check className="h-4 w-4" />
+        <Check className="h-5 w-5" strokeWidth={3} />
         Accept All Suggestions
       </button>
     </div>

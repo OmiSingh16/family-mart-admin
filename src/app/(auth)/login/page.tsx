@@ -39,15 +39,38 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-emerald-100 px-4">
+    <div
+      className="flex min-h-screen items-center justify-center px-4"
+      style={{
+        background:
+          'linear-gradient(135deg, #faf7f0 0%, #fffef9 50%, #f5f0e6 100%)',
+      }}
+    >
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="mb-8 text-center">
-          <div className="mb-3 text-6xl">🛒</div>
-          <h1 className="font-bold text-3xl tracking-tight text-emerald-800">
+          <div
+            className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-3xl text-4xl"
+            style={{
+              background:
+                'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
+              boxShadow:
+                '8px 8px 20px rgba(22,163,74,0.35), -4px -4px 16px rgba(255,255,255,0.4), inset -2px -2px 6px rgba(0,0,0,0.15), inset 2px 2px 6px rgba(255,255,255,0.25)',
+            }}
+          >
+            🛒
+          </div>
+          <h1
+            className="font-display text-3xl font-black tracking-tight"
+            style={{
+              color: '#064e3b',
+              textShadow:
+                '2px 2px 0px rgba(255,255,255,0.8), 4px 4px 12px rgba(6,78,59,0.15)',
+            }}
+          >
             Family Mart
           </h1>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-2 text-sm font-medium" style={{ color: '#78716c' }}>
             Admin Panel
           </p>
         </div>
@@ -55,14 +78,21 @@ export default function LoginPage() {
         {/* Form */}
         <form
           onSubmit={handleSubmit}
-          className="space-y-5 rounded-2xl border bg-white p-8 shadow-xl"
+          className="space-y-5 rounded-3xl p-8"
+          style={{
+            background:
+              'linear-gradient(135deg, #ffffff 0%, #fffef9 100%)',
+            boxShadow:
+              '12px 12px 32px rgba(22,163,74,0.1), -8px -8px 24px rgba(255,255,255,0.9), inset -2px -2px 6px rgba(22,163,74,0.03), inset 2px 2px 6px rgba(255,255,255,0.9)',
+          }}
         >
           <div>
             <label
               htmlFor="password"
-              className="mb-2 block text-sm font-semibold text-gray-700"
+              className="mb-2 flex items-center gap-1.5 text-sm font-semibold"
+              style={{ color: '#374151' }}
             >
-              <Lock className="mr-1 inline h-4 w-4" />
+              <Lock className="h-4 w-4" style={{ color: '#16a34a' }} />
               Password
             </label>
             <input
@@ -71,7 +101,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter admin password"
-              className="w-full rounded-lg border border-gray-200 px-4 py-3 text-base outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100"
+              className="clay-input"
               autoFocus
               required
               autoComplete="current-password"
@@ -81,7 +111,13 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl font-bold text-white transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+            style={{
+              background:
+                'linear-gradient(135deg, #22c55e 0%, #15803d 100%)',
+              boxShadow:
+                '8px 8px 20px rgba(22,163,74,0.35), -4px -4px 16px rgba(255,255,255,0.4), inset -2px -2px 5px rgba(0,0,0,0.15), inset 2px 2px 5px rgba(255,255,255,0.25)',
+            }}
           >
             {loading ? (
               <>
@@ -96,12 +132,18 @@ export default function LoginPage() {
             )}
           </button>
 
-          <p className="text-center text-xs text-gray-400">
+          <p
+            className="text-center text-xs font-medium"
+            style={{ color: '#a8a29e' }}
+          >
             🔒 Only authorized access
           </p>
         </form>
 
-        <p className="mt-6 text-center text-xs text-gray-500">
+        <p
+          className="mt-6 text-center text-xs font-medium"
+          style={{ color: '#a8a29e' }}
+        >
           Family Mart Admin v1.0
         </p>
       </div>
