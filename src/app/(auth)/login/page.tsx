@@ -25,7 +25,7 @@ export default function LoginPage() {
       if (res.ok) {
         saveSession();
         toast.success('Welcome back!');
-        router.push('/products');
+        router.push('/');
       } else {
         const data = await res.json();
         toast.error(data.error || 'Wrong password');
