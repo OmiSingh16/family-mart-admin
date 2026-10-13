@@ -97,34 +97,74 @@ export default function EditProductPage() {
   };
 
   const handleAnalyze = async (imageUrl: string) => {
-    setAnalyzing(true);
-    setSuggestion(null);
+  setAnalyzing(true);
+  setSuggestion(null);
 
+  try {
+    const res = await fetch('/api/ai/gemini', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        imageUrl,
+        categories: categories.map((c) => c.name),
+      }),
+    });
+
+    // ✅ Safe JSON parse — response might be HTML on error
+    let data: any = null;
     try {
-      const res = await fetch('/api/ai/gemini', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          imageUrl,
-          categories: categories.map((c) => c.name),
-        }),
-      });
+      data = await res.json();
+    } catch {
+      // Response was not JSON (probably HTML error page)
+      data = null;
+    }
 
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.error ?? 'AI failed');
+    // Handle non-OK responses
+    if (!res.ok) {
+      // 503 = AI busy
+      if (res.status === 503) {
+        throw new Error(
+          data?.error ??
+            'AI is currently busy. Please try again in a moment.'
+        );
       }
 
-      const { data: ai } = await res.json();
-      setSuggestion(ai);
-      toast.success('AI analyzed! Review suggestions');
-    } catch (error: any) {
-      console.error('AI error:', error);
-      toast.error(error.message ?? 'AI analysis failed');
-    } finally {
-      setAnalyzing(false);
+      // Other errors
+      throw new Error(data?.error ?? `AI failed (${res.status})`);
     }
-  };
+
+    // ✅ Validate response structure
+    if (!data?.data) {
+      throw new Error('AI returned empty response');
+    }
+
+    // Success
+    setSuggestion(data.data);
+    toast.success('AI analyzed! Review suggestions below');
+  } catch (error: any) {
+    console.error('AI error:', error);
+
+    const message =
+      error?.message ?? 'AI analysis failed — please fill details manually';
+
+    // Show toast with manual fallback hint
+    toast.error(message, {
+      duration: 7000,
+      description: '⚠️ You can still add the product manually below.',
+    });
+
+    // Optional: Focus the name field for quick manual entry
+    setTimeout(() => {
+      const nameInput = document.getElementById('name') as HTMLInputElement;
+      if (nameInput) {
+        nameInput.focus();
+        nameInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, 500);
+  } finally {
+    setAnalyzing(false);
+  }
+};
 
   const handleBarcodeDetected = async (barcode: string) => {
     setScannerOpen(false);
